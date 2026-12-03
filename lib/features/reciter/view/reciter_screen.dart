@@ -88,6 +88,17 @@ class _ReciterView extends StatelessWidget {
                   TapeCard(reciter: r, compact: true, playing: isThis && player.playing),
                 ],
               ),
+              if (r.hasRadio)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    // Opens the live tab tuned to this reciter's 24h station.
+                    onPressed: () => context.go('/live?station=${r.id}'),
+                    icon: Icon(Icons.radio, size: 18.r, color: AppColors.liveRed),
+                    label: Text('البث المباشر للشيخ',
+                        style: TextStyle(fontSize: 13.sp, color: AppColors.ink)),
+                  ),
+                ),
               const Divider(height: 24),
               if (isThis && player.surah != null) ...[
                 Text('سورة ${surahName(player.surah!)}',

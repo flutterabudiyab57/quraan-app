@@ -25,8 +25,8 @@ class RadioCubit extends Cubit<RadioState> {
     // this screen knowing: follow the handler.
     _sub = _handler.mediaItem.listen((item) {
       if (_handler.mode != PlaybackMode.live || item == null) return;
-      final i = state.stations
-          .indexWhere((r) => r.id == item.extras?['reciterId']);
+      final id = item.extras?['reciterId'];
+      final i = id is String ? stationIndexOf(state.stations, id) : -1;
       if (i >= 0 && i != state.index) emit(state.copyWith(index: i));
     });
   }
@@ -51,7 +51,7 @@ class RadioCubit extends Cubit<RadioState> {
     _tuneDebounce?.cancel();
     // Like a real radio: turning the dial while it plays changes the
     // station; while it's off it only moves the needle.
-    if (_liveIsPlaying) _tuneDebounce = Timer(_settle, _tune);
+    if (_liveIsPlaying) _tuneDebounce = Timer(_settle, _retuneIfMoved);
   }
 
   void next() => select(state.index + 1);
@@ -66,6 +66,17 @@ class RadioCubit extends Cubit<RadioState> {
     return _handler.playbackState.value.playing
         ? _handler.pause()
         : _handler.play();
+  }
+
+  /// Debounced tune: skip it when the needle settled back on the station
+  /// that is already on air (e.g. swiped away and back), so the stream
+  /// doesn't cut out and rebuffer for nothing.
+  Future<void> _retuneIfMoved() async {
+    if (_handler.mode == PlaybackMode.live &&
+        _handler.liveIndex == state.index) {
+      return;
+    }
+    return _tune();
   }
 
   Future<void> _tune() => _handler.playStations(
@@ -83,6 +94,20 @@ class RadioCubit extends Cubit<RadioState> {
     await _tune();
   }
 
+  /// Deep link `/live?station=<reciterId>` (e.g. from the reciter page):
+  /// tune to that reciter's station and play it. If it's already on air,
+  /// only move the needle. Unknown or stationless ids are ignored.
+  Future<void> openStation(String reciterId) async {
+    final i = stationIndexOf(state.stations, reciterId);
+    if (i < 0) return;
+    if (_liveIsPlaying && _handler.liveIndex == i) {
+      _tuneDebounce?.cancel();
+      if (i != state.index) emit(state.copyWith(index: i));
+      return;
+    }
+    await playStation(i);
+  }
+
   @override
   Future<void> close() async {
     _tuneDebounce?.cancel();
@@ -90,3 +115,7 @@ class RadioCubit extends Cubit<RadioState> {
     return super.close();
   }
 }
+
+/// Position of [reciterId] on the dial, or -1 if that reciter has no station.
+int stationIndexOf(List<Reciter> stations, String reciterId) =>
+    stations.indexWhere((r) => r.id == reciterId);

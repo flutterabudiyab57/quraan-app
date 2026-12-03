@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../player/cubit/player_cubit.dart';
@@ -12,16 +13,63 @@ import '../widgets/station_mini_list.dart';
 import '../widgets/volume_knob.dart';
 import '../widgets/tuning_knob.dart';
 
+/// Tab 2 "البث المباشر". The tab stays alive (StatefulShellRoute), so the
+/// RadioCubit is created once and keeps the dial position across tabs;
+/// playback itself is global and continues on any tab.
 class RadioScreen extends StatelessWidget {
-  const RadioScreen({super.key});
+  const RadioScreen({super.key, this.stationId});
+
+  /// From `/live?station=<reciterId>`: tune to this reciter on open.
+  final String? stationId;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => RadioCubit(context.read<PlayerCubit>().handler),
-      child: const _RadioView(),
+      child: _StationLink(stationId: stationId, child: const _RadioView()),
     );
   }
+}
+
+/// Applies a `?station=` link once, then rewrites the location to plain
+/// `/live`. Why the rewrite: the tab is kept alive, so a second link to the
+/// same reciter would otherwise look unchanged and be ignored.
+class _StationLink extends StatefulWidget {
+  const _StationLink({required this.stationId, required this.child});
+
+  final String? stationId;
+  final Widget child;
+
+  @override
+  State<_StationLink> createState() => _StationLinkState();
+}
+
+class _StationLinkState extends State<_StationLink> {
+  @override
+  void initState() {
+    super.initState();
+    _apply();
+  }
+
+  @override
+  void didUpdateWidget(covariant _StationLink old) {
+    super.didUpdateWidget(old);
+    if (widget.stationId != old.stationId) _apply();
+  }
+
+  void _apply() {
+    final id = widget.stationId;
+    if (id == null) return;
+    // After this frame: we can't navigate or emit during build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<RadioCubit>().openStation(id);
+      context.go('/live');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _RadioView extends StatelessWidget {

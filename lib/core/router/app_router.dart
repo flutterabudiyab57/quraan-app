@@ -44,7 +44,10 @@ GoRouter buildRouter() {
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/live',
-              builder: (_, __) => const RadioScreen(),
+              // `?station=<reciterId>` tunes the dial (reciter page link).
+              builder: (_, state) => RadioScreen(
+                stationId: state.uri.queryParameters['station'],
+              ),
             ),
           ]),
           StatefulShellBranch(routes: [

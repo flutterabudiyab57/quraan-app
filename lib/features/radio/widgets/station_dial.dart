@@ -34,6 +34,12 @@ class _StationDialState extends State<StationDial> {
   late final PageController _controller =
       PageController(initialPage: widget.index, viewportFraction: 0.4);
 
+  /// True while the dial animates to an index set from outside. PageView
+  /// fires onPageChanged for every page it passes (0 -> 3 reports 1, 2, 3);
+  /// forwarding those would make RadioCubit re-select stations the user
+  /// never picked and, while live, reload the stream that is already on.
+  bool _followingOutside = false;
+
   @override
   void didUpdateWidget(covariant StationDial old) {
     super.didUpdateWidget(old);
@@ -41,11 +47,14 @@ class _StationDialState extends State<StationDial> {
     // animate the dial to it. A user swipe already sits on that page.
     if (_controller.hasClients &&
         (_controller.page ?? widget.index).round() != widget.index) {
-      _controller.animateToPage(
-        widget.index,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
-      );
+      _followingOutside = true;
+      _controller
+          .animateToPage(
+            widget.index,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+          )
+          .whenComplete(() => _followingOutside = false);
     }
   }
 
@@ -76,7 +85,9 @@ class _StationDialState extends State<StationDial> {
               child: PageView.builder(
                 controller: _controller,
                 itemCount: widget.stations.length,
-                onPageChanged: widget.onChanged,
+                onPageChanged: (i) {
+                  if (!_followingOutside) widget.onChanged(i);
+                },
                 itemBuilder: (context, i) => _StationCard(
                   controller: _controller,
                   index: i,
