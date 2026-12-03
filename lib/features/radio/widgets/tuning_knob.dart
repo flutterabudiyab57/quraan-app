@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import 'brass_knob.dart';
+
+/// "اختيار القارئ" knob. Drag sideways to step stations; each station turns
+/// the knob a little (cosmetic).
+class TuningKnob extends StatefulWidget {
+  const TuningKnob({
+    super.key,
+    required this.index,
+    required this.onNext,
+    required this.onPrevious,
+  });
+
+  final int index;
+  final VoidCallback onNext;
+  final VoidCallback onPrevious;
+
+  @override
+  State<TuningKnob> createState() => _TuningKnobState();
+}
+
+class _TuningKnobState extends State<TuningKnob> {
+  static const _stepTurns = 1 / 10;
+  static const _dragStep = 32.0; // px of drag per station
+  double _drag = 0;
+
+  void _onDrag(DragUpdateDetails d) {
+    // Dragging right or up = next (matches the LTR dial).
+    _drag += d.delta.dx - d.delta.dy;
+    while (_drag >= _dragStep) {
+      _drag -= _dragStep;
+      widget.onNext();
+    }
+    while (_drag <= -_dragStep) {
+      _drag += _dragStep;
+      widget.onPrevious();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          label: 'اختيار القارئ',
+          onIncrease: widget.onNext,
+          onDecrease: widget.onPrevious,
+          child: GestureDetector(
+            onPanUpdate: _onDrag,
+            onPanEnd: (_) => _drag = 0,
+            onTap: widget.onNext,
+            child: BrassKnob(
+              turns: widget.index * _stepTurns,
+              size: 56.r,
+            ),
+          ),
+        ),
+        SizedBox(height: 6.h),
+        const KnobLabel(text: 'اختيار القارئ', icon: Icons.podcasts),
+      ],
+    );
+  }
+}
