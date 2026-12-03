@@ -19,6 +19,7 @@ dependencies:
   just_audio: ^0.10.4
   audio_service: ^0.18.18
   audio_session: ^0.2.2
+  rxdart: ^0.28.0
 
 dev_dependencies:
   flutter_test:

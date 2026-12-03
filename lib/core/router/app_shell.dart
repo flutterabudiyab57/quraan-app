@@ -72,7 +72,9 @@ class AppShell extends StatelessWidget {
   /// otherwise the reciter's page inside the reciters tab.
   void _openNowPlaying(BuildContext context) {
     final s = context.read<PlayerCubit>().state;
-    if (s.isLive || s.reciterId == null) {
+    if (s.stationId != null) {
+      context.go('/quran-radio');
+    } else if (s.isLive || s.reciterId == null) {
       context.go('/live');
     } else {
       context.go('/reciters/${s.reciterId}');

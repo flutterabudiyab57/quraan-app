@@ -19,7 +19,7 @@ class RadioCubit extends Cubit<RadioState> {
   RadioCubit(this._handler)
       : super(RadioState(
           stations: kRadioStations,
-          index: _handler.mode == PlaybackMode.live ? _handler.liveIndex : 0,
+          index: _initialIndex(_handler),
         )) {
     // Lock-screen / notification next & previous change station without
     // this screen knowing: follow the handler.
@@ -39,8 +39,22 @@ class RadioCubit extends Cubit<RadioState> {
   /// it we'd open 4 network streams in a row. We tune once the dial settles.
   static const _settle = Duration(milliseconds: 450);
 
+  /// Dial position of the reciter station on air, or -1. Matched by
+  /// reciter id, not by the handler's queue index: Cairo Quran Radio is also
+  /// "live" with index 0, and must not look like the first station.
+  static int _onAirIndex(QuranAudioHandler h) {
+    if (h.mode != PlaybackMode.live) return -1;
+    final id = h.mediaItem.value?.extras?['reciterId'];
+    return id is String ? stationIndexOf(kRadioStations, id) : -1;
+  }
+
+  static int _initialIndex(QuranAudioHandler h) {
+    final i = _onAirIndex(h);
+    return i < 0 ? 0 : i;
+  }
+
   bool get _liveIsPlaying =>
-      _handler.mode == PlaybackMode.live && _handler.playbackState.value.playing;
+      _onAirIndex(_handler) >= 0 && _handler.playbackState.value.playing;
 
   /// Dial swipe, knob, full list, or a card tap.
   void select(int index) {
@@ -60,8 +74,7 @@ class RadioCubit extends Cubit<RadioState> {
   /// Big play/pause button.
   Future<void> togglePlay() async {
     _tuneDebounce?.cancel(); // avoid a second reload right after this one
-    final sameStationLoaded = _handler.mode == PlaybackMode.live &&
-        _handler.liveIndex == state.index;
+    final sameStationLoaded = _onAirIndex(_handler) == state.index;
     if (!sameStationLoaded) return _tune(); // off, on a surah, or other station
     return _handler.playbackState.value.playing
         ? _handler.pause()
@@ -72,10 +85,7 @@ class RadioCubit extends Cubit<RadioState> {
   /// that is already on air (e.g. swiped away and back), so the stream
   /// doesn't cut out and rebuffer for nothing.
   Future<void> _retuneIfMoved() async {
-    if (_handler.mode == PlaybackMode.live &&
-        _handler.liveIndex == state.index) {
-      return;
-    }
+    if (_onAirIndex(_handler) == state.index) return;
     return _tune();
   }
 
@@ -100,7 +110,7 @@ class RadioCubit extends Cubit<RadioState> {
   Future<void> openStation(String reciterId) async {
     final i = stationIndexOf(state.stations, reciterId);
     if (i < 0) return;
-    if (_liveIsPlaying && _handler.liveIndex == i) {
+    if (_liveIsPlaying && _onAirIndex(_handler) == i) {
       _tuneDebounce?.cancel();
       if (i != state.index) emit(state.copyWith(index: i));
       return;
