@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/domain/reciter.dart';
-import 'reciter_portrait.dart';
+import '../../catalog/widgets/reciter_portrait.dart';
 
 /// The glass dial window: reciter cards on a PageView over a frequency
 /// scale, with a fixed needle in the middle.

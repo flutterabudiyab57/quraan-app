@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../catalog/domain/reciter.dart';
+import '../domain/reciter.dart';
 
 /// Reciter image with a safe fallback until the Figma images are exported to
 /// `assets/images/reciters/<id>.png`.

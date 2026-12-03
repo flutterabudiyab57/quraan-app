@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../catalog/domain/reciter.dart';
+import '../domain/reciter.dart';
+import '../domain/reciter_search.dart';
 import 'reciter_portrait.dart';
 
 /// "قائمة القراء" (Figma 36:653) as a full-height sheet: title, search,
@@ -51,20 +52,9 @@ class _ReciterListSheet extends StatefulWidget {
 class _ReciterListSheetState extends State<_ReciterListSheet> {
   String _query = '';
 
-  /// Search ignores spaces and alef/ya variants, so "عبد الباسط" finds
-  /// "عبدالباسط" and "ابو" finds "أبو".
-  static String _norm(String s) => s
-      .replaceAll(RegExp('[أإآ]'), 'ا')
-      .replaceAll('ى', 'ي')
-      .replaceAll('ة', 'ه')
-      .replaceAll(' ', '');
-
   @override
   Widget build(BuildContext context) {
-    final q = _norm(_query.trim());
-    final items = q.isEmpty
-        ? widget.reciters
-        : widget.reciters.where((r) => _norm(r.name).contains(q)).toList();
+    final items = filterReciters(widget.reciters, _query);
 
     return Container(
       decoration: BoxDecoration(
@@ -97,7 +87,8 @@ class _ReciterListSheetState extends State<_ReciterListSheet> {
                   hintStyle: TextStyle(
                       color: RadioColors.labelWarm.withValues(alpha: 0.6),
                       fontSize: 15.sp),
-                  prefixIcon: const Icon(Icons.search, color: RadioColors.labelWarm),
+                  prefixIcon:
+                      const Icon(Icons.search, color: RadioColors.labelWarm),
                   filled: true,
                   fillColor: RadioColors.labelWarm.withValues(alpha: 0.05),
                   contentPadding: EdgeInsets.symmetric(vertical: 12.h),
@@ -223,7 +214,8 @@ class _CloseButton extends StatelessWidget {
     return Material(
       color: RadioColors.labelWarm.withValues(alpha: 0.15),
       shape: CircleBorder(
-        side: BorderSide(color: RadioColors.labelWarm.withValues(alpha: 0.6), width: 2.1),
+        side: BorderSide(
+            color: RadioColors.labelWarm.withValues(alpha: 0.6), width: 2.1),
       ),
       child: InkWell(
         onTap: onTap,

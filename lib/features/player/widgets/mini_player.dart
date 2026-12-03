@@ -7,7 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/data/reciters_catalog.dart';
 import '../../catalog/domain/surah_names.dart';
-import '../../radio/widgets/reciter_portrait.dart';
+import '../../catalog/widgets/reciter_portrait.dart';
 import '../cubit/player_cubit.dart';
 
 /// Floating player pill (Figma "المشغّل", 69:328), on every screen.

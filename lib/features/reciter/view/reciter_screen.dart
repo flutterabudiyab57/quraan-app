@@ -9,7 +9,7 @@ import '../../catalog/data/reciters_catalog.dart';
 import '../../catalog/domain/reciter.dart';
 import '../../catalog/domain/surah_names.dart';
 import '../../player/cubit/player_cubit.dart';
-import '../../radio/widgets/reciter_portrait.dart';
+import '../../catalog/widgets/reciter_portrait.dart';
 import '../../shelf/widgets/tape_card.dart';
 import '../cubit/reciter_cubit.dart';
 import '../widgets/now_playing_bar.dart';
@@ -55,7 +55,10 @@ class _ReciterView extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: IconButton(
-                  onPressed: () => context.go('/reciters'),
+                  // Pop keeps the back animation; go() covers a deep link with no stack.
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go('/reciters'),
                   icon: const Icon(Icons.arrow_back), // auto-mirrors in RTL
                   tooltip: 'الرف',
                 ),

@@ -7,7 +7,7 @@ import '../../player/cubit/player_cubit.dart';
 import '../cubit/radio_cubit.dart';
 import '../widgets/radio_controls.dart';
 import '../widgets/station_dial.dart';
-import '../widgets/reciter_list_sheet.dart';
+import '../../catalog/widgets/reciter_list_sheet.dart';
 import '../widgets/station_mini_list.dart';
 import '../widgets/volume_knob.dart';
 import '../widgets/tuning_knob.dart';

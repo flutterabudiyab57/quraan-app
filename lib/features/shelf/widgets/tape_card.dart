@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/domain/reciter.dart';
-import '../../radio/widgets/reciter_portrait.dart';
+import '../../catalog/widgets/reciter_portrait.dart';
 import 'tape_colors.dart';
 
 /// One cassette on the shelf: coloured portrait strip + paper label.
