@@ -4,8 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../player/audio/quran_audio_handler.dart';
 import '../../player/cubit/player_cubit.dart';
 import '../cubit/quran_radio_cubit.dart';
+import '../../../l10n/l10n.dart';
 
 /// Tab 3: Cairo Holy Quran Radio, live.
 /// Layout from the plan (§5 tab 3): majlis image, station title, red
@@ -14,16 +16,10 @@ import '../cubit/quran_radio_cubit.dart';
 class QuranRadioScreen extends StatelessWidget {
   const QuranRadioScreen({super.key});
 
-  static const _title = 'إذاعة القرآن الكريم من القاهرة';
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => QuranRadioCubit(
-        context.read<PlayerCubit>().handler,
-        title: _title,
-        artist: 'بث مباشر',
-      ),
+      create: (context) => QuranRadioCubit(context.read<PlayerCubit>().handler),
       child: const _QuranRadioView(),
     );
   }
@@ -36,6 +32,7 @@ class _QuranRadioView extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = context.watch<QuranRadioCubit>().state;
     final cubit = context.read<QuranRadioCubit>();
+    final l10n = context.l10n;
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -55,13 +52,13 @@ class _QuranRadioView extends StatelessWidget {
           ),
           SizedBox(height: AppGap.xxxl.h),
           Text(
-            QuranRadioScreen._title,
+            l10n.quranRadioTitle,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: AppGap.s.h),
           Text(
-            'بث مباشر على مدار الساعة',
+            l10n.quranRadioSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13.sp, color: AppColors.textMuted),
           ),
@@ -74,14 +71,17 @@ class _QuranRadioView extends StatelessWidget {
           if (status == QuranRadioStatus.error) ...[
             SizedBox(height: AppGap.l.h),
             Text(
-              'تعذّر الاتصال بالبث. اتأكد من الإنترنت.',
+              context.select((PlayerCubit c) => c.state.error) ==
+                      WifiOnlyBlocked.code
+                  ? l10n.wifiOnlyBlocked
+                  : l10n.quranRadioError,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.sp, color: AppColors.liveRed),
             ),
             Center(
               child: TextButton(
                 onPressed: cubit.retry,
-                child: const Text('حاول تاني'),
+                child: Text(l10n.retry),
               ),
             ),
           ],
@@ -89,7 +89,7 @@ class _QuranRadioView extends StatelessWidget {
           const _VolumeRow(),
           SizedBox(height: AppGap.xxxl.h),
           Text(
-            'التطبيق غير تابع لإذاعة القرآن الكريم.',
+            l10n.quranRadioDisclaimer,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11.sp, color: AppColors.muted),
           ),
@@ -121,7 +121,7 @@ class _OnAirChip extends StatelessWidget {
               size: 8.r, color: active ? Colors.white : AppColors.muted),
           SizedBox(width: AppGap.s.w),
           Text(
-            'على الهواء',
+            context.l10n.onAir,
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: FontWeight.w600,
@@ -150,19 +150,19 @@ class _BigPlayButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           shape: const CircleBorder(),
           padding: EdgeInsets.zero,
-          backgroundColor: AppColors.ink,
-          foregroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
         ),
         child: status == QuranRadioStatus.connecting
-            ? const SizedBox.square(
+            ? SizedBox.square(
                 dimension: 28,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2.5, color: Colors.white),
+                    strokeWidth: 2.5, color: Theme.of(context).colorScheme.onPrimary),
               )
             : Icon(
                 playing ? Icons.pause : Icons.play_arrow,
                 size: 44.r,
-                semanticLabel: playing ? 'إيقاف' : 'تشغيل',
+                semanticLabel: playing ? context.l10n.pause : context.l10n.play,
               ),
       ),
     );
@@ -183,7 +183,8 @@ class _VolumeRow extends StatelessWidget {
             value: volume.clamp(0.0, 1.0),
             onChanged: context.read<QuranRadioCubit>().setVolume,
             activeColor: AppColors.liveRed,
-            semanticFormatterCallback: (v) => 'الصوت ${(v * 100).round()}٪',
+            semanticFormatterCallback: (v) =>
+                context.l10n.volumePercent((v * 100).round()),
           ),
         ),
         const Icon(Icons.volume_up, color: AppColors.muted),

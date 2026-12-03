@@ -11,15 +11,16 @@ String normalizeArabic(String s) => s
     .replaceAll(RegExp(r'\s+'), '')
     .toLowerCase();
 
-/// Reciters whose name or tagline contains [query]. Keeps catalog order.
+/// Reciters whose Arabic or English name/tagline contains [query].
+/// Keeps catalog order.
 /// An empty or blank query returns [reciters] unchanged.
 List<Reciter> filterReciters(List<Reciter> reciters, String query) {
   final q = normalizeArabic(query);
   if (q.isEmpty) return reciters;
   return [
     for (final r in reciters)
-      if (normalizeArabic(r.name).contains(q) ||
-          normalizeArabic(r.tagline).contains(q))
+      if ([r.name, r.tagline, r.nameEn, r.taglineEn]
+          .any((f) => normalizeArabic(f).contains(q)))
         r,
   ];
 }

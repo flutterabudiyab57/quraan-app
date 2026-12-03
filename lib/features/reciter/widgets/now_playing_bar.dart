@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../player/cubit/player_cubit.dart';
 
 /// Progress slider for the current surah. Position comes from a stream, not
@@ -45,7 +44,7 @@ class _NowPlayingBarState extends State<NowPlayingBar> {
                   child: Slider(
                     value: max > 0 ? value : 0,
                     max: max > 0 ? max : 1,
-                    activeColor: AppColors.ink,
+                    activeColor: Theme.of(context).colorScheme.primary,
                     inactiveColor: const Color(0xFFDDDDDD),
                     onChanged: max > 0 ? (v) => setState(() => _dragValue = v) : null,
                     onChangeEnd: (v) {

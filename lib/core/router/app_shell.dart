@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/player/cubit/player_cubit.dart';
 import '../../features/player/widgets/mini_player.dart';
+import '../../l10n/l10n.dart';
 
 /// Bottom tabs + the global mini player sitting right above them.
 ///
@@ -39,27 +40,26 @@ class AppShell extends StatelessWidget {
           NavigationBar(
             selectedIndex: navigationShell.currentIndex,
             onDestinationSelected: _onTab,
-            destinations: const [
-              // TODO(phase 5): move labels to ARB (l10n).
+            destinations: [
               NavigationDestination(
                 icon: Icon(Icons.library_music_outlined),
                 selectedIcon: Icon(Icons.library_music),
-                label: 'المشايخ',
+                label: context.l10n.tabReciters,
               ),
               NavigationDestination(
                 icon: Icon(Icons.radio_outlined),
                 selectedIcon: Icon(Icons.radio),
-                label: 'البث المباشر',
+                label: context.l10n.tabLive,
               ),
               NavigationDestination(
                 icon: Icon(Icons.cell_tower_outlined),
                 selectedIcon: Icon(Icons.cell_tower),
-                label: 'إذاعة القرآن',
+                label: context.l10n.tabQuranRadio,
               ),
               NavigationDestination(
                 icon: Icon(Icons.settings_outlined),
                 selectedIcon: Icon(Icons.settings),
-                label: 'الإعدادات',
+                label: context.l10n.tabSettings,
               ),
             ],
           ),

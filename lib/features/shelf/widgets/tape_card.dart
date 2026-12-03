@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../catalog/domain/reciter.dart';
 import '../../catalog/widgets/reciter_portrait.dart';
 import 'tape_colors.dart';
+import '../../../l10n/l10n.dart';
 
 /// One cassette on the shelf: coloured portrait strip + paper label.
 /// [compact] is the small version used on the reciter page ("على الشريط").
@@ -28,7 +29,7 @@ class TapeCard extends StatelessWidget {
     final h = compact ? 46.w : 96.w;
     return Semantics(
       button: onTap != null,
-      label: 'شريط ${reciter.name}',
+      label: context.l10n.tapeOf(reciter.displayName(context.lang)),
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
@@ -57,11 +58,11 @@ class TapeCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (!compact)
-                        Text(kAppName,
+                        Text(context.l10n.appName,
                             style: TextStyle(fontSize: 6.sp, color: AppColors.muted)),
                       const Spacer(),
                       Text(
-                        reciter.name,
+                        reciter.displayName(context.lang),
                         maxLines: 2,
                         style: TextStyle(
                           fontSize: compact ? 7.sp : 12.sp,
@@ -70,8 +71,9 @@ class TapeCard extends StatelessWidget {
                           color: AppColors.ink,
                         ),
                       ),
-                      if (!compact && reciter.tagline.isNotEmpty)
-                        Text(reciter.tagline,
+                      if (!compact &&
+                          reciter.displayTagline(context.lang).isNotEmpty)
+                        Text(reciter.displayTagline(context.lang),
                             maxLines: 1,
                             style: TextStyle(
                                 fontSize: 7.sp, color: tapeColor(reciter.id))),

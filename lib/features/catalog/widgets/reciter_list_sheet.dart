@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../domain/reciter.dart';
 import '../domain/reciter_search.dart';
 import 'reciter_portrait.dart';
+import '../../../l10n/l10n.dart';
 
 /// "قائمة القراء" (Figma 36:653) as a full-height sheet: title, search,
 /// close button, and a card per reciter with a play button.
@@ -69,7 +70,7 @@ class _ReciterListSheetState extends State<_ReciterListSheet> {
               padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 8.h),
               child: Row(
                 children: [
-                  Text('قائمة القراء',
+                  Text(context.l10n.reciterList,
                       style: TextStyle(color: Colors.white, fontSize: 24.sp)),
                   const Spacer(),
                   _CloseButton(onTap: () => Navigator.pop(context)),
@@ -83,7 +84,7 @@ class _ReciterListSheetState extends State<_ReciterListSheet> {
                 style: TextStyle(color: Colors.white, fontSize: 15.sp),
                 cursorColor: RadioColors.arrow,
                 decoration: InputDecoration(
-                  hintText: 'ابحث عن قارئ',
+                  hintText: context.l10n.searchReciter,
                   hintStyle: TextStyle(
                       color: RadioColors.labelWarm.withValues(alpha: 0.6),
                       fontSize: 15.sp),
@@ -101,7 +102,7 @@ class _ReciterListSheetState extends State<_ReciterListSheet> {
             Expanded(
               child: items.isEmpty
                   ? Center(
-                      child: Text('مفيش قارئ بالاسم ده',
+                      child: Text(context.l10n.noReciterFound,
                           style: TextStyle(
                               color: RadioColors.labelWarm, fontSize: 14.sp)),
                     )
@@ -167,7 +168,7 @@ class _ReciterCard extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12.w),
                   child: Text(
-                    reciter.name,
+                    reciter.displayName(context.lang),
                     maxLines: 2,
                     style: TextStyle(
                       color: Colors.white,
@@ -188,7 +189,8 @@ class _ReciterCard extends StatelessWidget {
                 child: Icon(Icons.play_arrow,
                     color: const Color(0xFFFFE4BB),
                     size: 24.r,
-                    semanticLabel: 'تشغيل ${reciter.name}'),
+                    semanticLabel: context.l10n
+                        .playReciter(reciter.displayName(context.lang))),
               ),
               SizedBox(width: 12.w),
               // RTL: the photo ends up on the left edge, as in Figma.
@@ -223,7 +225,7 @@ class _CloseButton extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(10.r),
           child: Icon(Icons.close,
-              color: RadioColors.labelWarm, size: 20.r, semanticLabel: 'إغلاق'),
+              color: RadioColors.labelWarm, size: 20.r, semanticLabel: context.l10n.close),
         ),
       ),
     );

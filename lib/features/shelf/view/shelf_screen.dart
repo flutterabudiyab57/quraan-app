@@ -11,6 +11,7 @@ import '../widgets/reciter_list_view.dart';
 import '../widgets/tape_card.dart';
 import '../widgets/view_toggle.dart';
 import '../widgets/wood_shelf.dart';
+import '../../../l10n/l10n.dart';
 
 /// Tab 1 "المشايخ": the wooden shelf (10 tapes by birth year) or, via the
 /// toggle, a searchable list. Both open `/reciters/:id`.
@@ -85,7 +86,7 @@ class _Header extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(kAppName,
+              Text(context.l10n.appName,
                   style:
                       TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800)),
               const Spacer(),
@@ -98,12 +99,12 @@ class _Header extends StatelessWidget {
             children: [
               Icon(Icons.circle, size: 7.r, color: AppColors.liveRed),
               SizedBox(width: 6.w),
-              Text('تلاوات كبار القرّاء المصريين',
+              Text(context.l10n.tagline,
                   style: TextStyle(fontSize: 11.sp, color: AppColors.muted)),
             ],
           ),
           Text(
-            kAppName,
+            context.l10n.appName,
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 34.sp, fontWeight: FontWeight.w800, height: 1.3),
@@ -111,7 +112,7 @@ class _Header extends StatelessWidget {
           SizedBox(height: 16.h),
           Row(
             children: [
-              Text('${kReciters.length} قرّاء',
+              Text(context.l10n.reciterCount(kReciters.length),
                   style: TextStyle(fontSize: 12.sp, color: AppColors.muted)),
               const Spacer(),
               ViewToggle(mode: mode, onChanged: onModeChanged),
@@ -144,7 +145,7 @@ class _Shelf extends StatelessWidget {
         WoodShelf(children: [for (final r in kReciters.skip(5)) tape(r)]),
         SizedBox(height: 20.h),
         Text(
-          'اضغط على أي شريط لتسمعه.',
+          context.l10n.tapToListen,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.sp, color: AppColors.muted),
         ),
@@ -162,7 +163,7 @@ class _OnAirButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.ink,
+      color: Theme.of(context).colorScheme.primary,
       shape: const StadiumBorder(),
       child: InkWell(
         onTap: onTap,
@@ -174,8 +175,8 @@ class _OnAirButton extends StatelessWidget {
             children: [
               Icon(Icons.circle, size: 7.r, color: AppColors.liveRed),
               SizedBox(width: 6.w),
-              Text('على الهواء',
-                  style: TextStyle(color: Colors.white, fontSize: 12.sp)),
+              Text(context.l10n.onAir,
+                  style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 12.sp)),
             ],
           ),
         ),

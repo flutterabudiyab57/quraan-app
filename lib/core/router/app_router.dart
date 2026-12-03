@@ -4,6 +4,7 @@ import '../../features/catalog/data/reciters_catalog.dart';
 import '../../features/quran_radio/view/quran_radio_screen.dart';
 import '../../features/radio/view/radio_screen.dart';
 import '../../features/reciter/view/reciter_screen.dart';
+import '../../features/settings/view/about_screen.dart';
 import '../../features/settings/view/settings_screen.dart';
 import '../../features/shelf/view/shelf_screen.dart';
 import 'app_shell.dart';
@@ -60,6 +61,12 @@ GoRouter buildRouter() {
             GoRoute(
               path: '/settings',
               builder: (_, __) => const SettingsScreen(),
+              routes: [
+                GoRoute(
+                  path: 'about',
+                  builder: (_, __) => const AboutScreen(),
+                ),
+              ],
             ),
           ]),
         ],

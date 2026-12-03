@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/l10n.dart';
 
 /// The 5 brass keys, exactly as laid out in Figma (13:303), which reads
 /// left → right like a physical radio even in an Arabic UI:
@@ -33,17 +34,17 @@ class RadioControls extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _Key(icon: Icons.skip_previous, label: 'السابق', onTap: onPrevious),
-          _Key(icon: Icons.fast_rewind, label: 'ترجيع', onTap: onPrevious),
+          _Key(icon: Icons.skip_previous, label: context.l10n.previous, onTap: onPrevious),
+          _Key(icon: Icons.fast_rewind, label: context.l10n.volumeDown, onTap: onPrevious),
           _Key(
             icon: playing ? Icons.pause : Icons.play_arrow,
-            label: 'تشغيل / إيقاف',
+            label: context.l10n.playPause,
             onTap: onTogglePlay,
             primary: true,
             busy: buffering,
           ),
-          _Key(icon: Icons.fast_forward, label: 'تقديم', onTap: onNext),
-          _Key(icon: Icons.skip_next, label: 'التالي', onTap: onNext),
+          _Key(icon: Icons.fast_forward, label: context.l10n.volumeUp, onTap: onNext),
+          _Key(icon: Icons.skip_next, label: context.l10n.next, onTap: onNext),
         ],
       ),
     );

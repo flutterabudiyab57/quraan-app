@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/domain/reciter.dart';
 import '../../catalog/widgets/reciter_portrait.dart';
+import '../../../l10n/l10n.dart';
 
 /// The glass dial window: reciter cards on a PageView over a frequency
 /// scale, with a fixed needle in the middle.
@@ -23,6 +24,7 @@ class StationDial extends StatefulWidget {
   final List<Reciter> stations;
   final int index;
   final ValueChanged<int> onChanged;
+  /// Localized message; non-null shows the retry overlay.
   final String? errorText;
   final VoidCallback? onRetry;
 
@@ -111,7 +113,7 @@ class _StationDialState extends State<StationDial> {
               bottom: 34.h,
               child: _DialArrow(
                 glyph: '›',
-                label: 'القارئ التالي',
+                label: context.l10n.nextReciter,
                 onTap: () => widget
                     .onChanged((widget.index + 1) % widget.stations.length),
               ),
@@ -122,7 +124,7 @@ class _StationDialState extends State<StationDial> {
               bottom: 34.h,
               child: _DialArrow(
                 glyph: '‹',
-                label: 'القارئ السابق',
+                label: context.l10n.previousReciter,
                 onTap: () => widget.onChanged(
                     (widget.index - 1 + widget.stations.length) %
                         widget.stations.length),
@@ -143,7 +145,7 @@ class _StationDialState extends State<StationDial> {
                       onPressed: widget.onRetry,
                       icon: const Icon(Icons.refresh, color: RadioColors.label),
                       label: Text(
-                        'تعذّر الاتصال بالمحطة، حاول تاني',
+                        widget.errorText!,
                         style: TextStyle(
                             color: RadioColors.label, fontSize: 13.sp),
                       ),
@@ -216,7 +218,7 @@ class _StationCard extends StatelessWidget {
               ),
               SizedBox(height: 6.h),
               Text(
-                reciter.name,
+                reciter.displayName(context.lang),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: RadioColors.label, fontSize: 11.sp),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quraan/features/catalog/data/reciters_catalog.dart';
 import 'package:quraan/features/catalog/domain/reciter.dart';
@@ -7,15 +6,10 @@ import 'package:quraan/features/shelf/widgets/reciter_list_view.dart';
 import 'package:quraan/features/shelf/widgets/reciter_tile.dart';
 import 'package:quraan/features/shelf/widgets/view_toggle.dart';
 
-Widget _host(Widget sliver) => ScreenUtilInit(
-      designSize: const Size(390, 844),
-      builder: (_, __) => MaterialApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(body: CustomScrollView(slivers: [sliver])),
-        ),
-      ),
-    );
+import 'helpers/test_app.dart';
+
+Widget _host(Widget sliver) =>
+    testApp(CustomScrollView(slivers: [sliver]));
 
 void main() {
   testWidgets('search filters the list and clear restores it', (tester) async {

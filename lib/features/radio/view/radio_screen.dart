@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../player/audio/quran_audio_handler.dart';
 import '../../player/cubit/player_cubit.dart';
 import '../cubit/radio_cubit.dart';
 import '../widgets/radio_controls.dart';
@@ -12,6 +13,7 @@ import '../../catalog/widgets/reciter_list_sheet.dart';
 import '../widgets/station_mini_list.dart';
 import '../widgets/volume_knob.dart';
 import '../widgets/tuning_knob.dart';
+import '../../../l10n/l10n.dart';
 
 /// Tab 2 "البث المباشر". The tab stays alive (StatefulShellRoute), so the
 /// RadioCubit is created once and keeps the dial position across tabs;
@@ -78,7 +80,11 @@ class _RadioView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: RadioColors.backdrop, // TODO: swap for the arches background image
+      // Light: cream backdrop. Dark: the app's #121212.
+      // TODO: swap for the arches background image.
+      color: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.ink
+          : RadioColors.backdrop,
       child: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -111,22 +117,22 @@ class _Header extends StatelessWidget {
             SizedBox(width: 6.w),
             // Not the Figma's "من القاهرة منذ ١٩٦٤": that line presents the app
             // as the official station.
-            Text('تلاوات كبار القرّاء المصريين',
+            Text(context.l10n.tagline,
                 style: TextStyle(fontSize: 11.sp, color: AppColors.muted)),
           ],
         ),
         SizedBox(height: 6.h),
         Text(
-          kAppName,
+          context.l10n.appName,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 34.sp,
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: Theme.of(context).colorScheme.onSurface,
             height: 1.2,
           ),
         ),
-        Text('أصوات خالدة .. من بيت الله إلى كل بيت',
+        Text(context.l10n.radioSlogan,
             style: TextStyle(fontSize: 14.sp, color: AppColors.muted)),
       ],
     );
@@ -158,13 +164,20 @@ class _RadioCabinet extends StatelessWidget {
           BlocBuilder<RadioCubit, RadioState>(
             buildWhen: (a, b) => a.index != b.index,
             builder: (context, radio) {
+              // Only errors of a reciter station (not Cairo radio's).
               final error = context.select((PlayerCubit c) =>
-                  c.state.isLive ? c.state.error : null);
+                  c.state.isLive && c.state.stationId == null
+                      ? c.state.error
+                      : null);
               return StationDial(
                 stations: radio.stations,
                 index: radio.index,
                 onChanged: context.read<RadioCubit>().select,
-                errorText: error,
+                errorText: error == null
+                    ? null
+                    : error == WifiOnlyBlocked.code
+                        ? context.l10n.wifiOnlyBlocked
+                        : context.l10n.stationError,
                 onRetry: context.read<RadioCubit>().togglePlay,
               );
             },
@@ -232,7 +245,7 @@ class _NowTuned extends StatelessWidget {
         ],
         Flexible(
           child: Text(
-            station.name,
+            station.displayName(context.lang),
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: RadioColors.label,

@@ -28,7 +28,8 @@ class PlayerCubit extends Cubit<PlayerState> {
           playing: s.playing,
           buffering: s.processingState == AudioProcessingState.loading ||
               s.processingState == AudioProcessingState.buffering,
-          error: isError ? (s.errorMessage ?? 'تعذّر التشغيل') : null,
+          // A code/message; widgets show playerErrorText() instead.
+          error: isError ? (s.errorMessage ?? 'error') : null,
           clearError: !isError,
         ));
       }),

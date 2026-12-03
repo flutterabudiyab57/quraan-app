@@ -9,6 +9,8 @@ import '../../catalog/data/reciters_catalog.dart';
 import '../../catalog/domain/surah_names.dart';
 import '../../catalog/widgets/reciter_portrait.dart';
 import '../cubit/player_cubit.dart';
+import 'player_error_text.dart';
+import '../../../l10n/l10n.dart';
 
 /// Floating player pill (Figma "المشغّل", 69:328), on every screen.
 /// RTL order, right → left: portrait · "الآن يبث / القارئ … / سورة …" ·
@@ -25,11 +27,17 @@ class MiniPlayer extends StatelessWidget {
       builder: (context, s) {
         if (!s.hasItem) return const SizedBox.shrink();
         final reciter = s.reciterId == null ? null : reciterById(s.reciterId!);
-        final title = reciter != null ? 'القارئ ${reciter.name}' : s.item!.title;
-        final subtitle = s.error ??
-            (s.isLive
-                ? 'بث مباشر'
-                : (s.surah != null ? 'سورة ${surahName(s.surah!)}' : ''));
+        final l10n = context.l10n;
+        final title = reciter != null
+            ? l10n.reciterTitle(reciter.displayName(context.lang))
+            : s.item!.title;
+        final subtitle = s.error != null
+            ? playerErrorText(l10n, s.error!)
+            : (s.isLive
+                ? l10n.live
+                : (s.surah != null
+                    ? l10n.surahName(surahName(s.surah!, context.lang))
+                    : ''));
 
         return SafeArea(
           top: false,
@@ -65,7 +73,7 @@ class MiniPlayer extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('الآن يبث',
+                            Text(context.l10n.nowOnAir,
                                 style: TextStyle(
                                     color: Colors.white60, fontSize: 10.sp)),
                             Text(
@@ -126,14 +134,14 @@ class _PlayButton extends StatelessWidget {
                   onPressed: context.read<PlayerCubit>().togglePlay,
                   icon: Icon(state.playing ? Icons.pause : Icons.play_arrow),
                   color: Colors.white,
-                  tooltip: state.playing ? 'إيقاف' : 'تشغيل',
+                  tooltip: state.playing ? context.l10n.pause : context.l10n.play,
                 ),
         ),
         if (state.isLive)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('بث مباشر',
+              Text(context.l10n.live,
                   style: TextStyle(color: Colors.white, fontSize: 8.sp)),
               SizedBox(width: 3.w),
               Container(

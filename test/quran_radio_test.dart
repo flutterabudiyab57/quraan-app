@@ -22,7 +22,7 @@ void main() {
   });
 
   group('quranRadioStatusOf', () {
-    final item = quranRadioItem(title: 't', artist: 'a');
+    final item = quranRadioItem();
     PlaybackState ps(AudioProcessingState s, {bool playing = false}) =>
         PlaybackState(processingState: s, playing: playing);
 
@@ -47,7 +47,7 @@ void main() {
 
   group('QuranRadioCubit', () {
     test('play, pause, resume, then retry after a drop', () async {
-      final c = QuranRadioCubit(h, title: 't', artist: 'a');
+      final c = QuranRadioCubit(h);
       await c.togglePlay();
       await _settle();
       expect(h.calls.last, 'playStations:${QuranRadioStation.streamUrl}');
@@ -72,7 +72,7 @@ void main() {
 
   group('RadioCubit vs Cairo radio', () {
     test('Cairo radio on air is not mistaken for the first station', () async {
-      await h.playStations([quranRadioItem(title: 't', artist: 'a')], 0);
+      await h.playStations([quranRadioItem()], 0);
       final r = RadioCubit(h);
       expect(r.state.index, 0);
       h.calls.clear();

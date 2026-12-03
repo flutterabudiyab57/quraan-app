@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../catalog/domain/reciter.dart';
 import '../../catalog/widgets/reciter_portrait.dart';
+import '../../../l10n/l10n.dart';
 
 /// One row of the Reciters tab list view: the light card from the Figma
 /// landing-page reciter list (photo + name), plus tagline and years.
@@ -55,18 +56,17 @@ class ReciterTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      reciter.name,
+                      reciter.displayName(context.lang),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
                       ),
                     ),
-                    if (reciter.tagline.isNotEmpty)
+                    if (reciter.displayTagline(context.lang).isNotEmpty)
                       Text(
-                        reciter.tagline,
+                        reciter.displayTagline(context.lang),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -83,12 +83,12 @@ class ReciterTile extends StatelessWidget {
                 Icon(Icons.graphic_eq,
                     color: AppColors.liveRed,
                     size: 20.r,
-                    semanticLabel: 'يعمل الآن'),
+                    semanticLabel: context.l10n.nowPlaying),
               if (reciter.hasRadio)
                 Padding(
                   padding: EdgeInsetsDirectional.only(start: AppGap.s.w),
                   child: Tooltip(
-                    message: 'له بث مباشر',
+                    message: context.l10n.hasLiveStation,
                     child:
                         Icon(Icons.radio, color: AppColors.brass, size: 18.r),
                   ),

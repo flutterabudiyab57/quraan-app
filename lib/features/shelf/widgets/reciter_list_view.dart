@@ -6,6 +6,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../catalog/domain/reciter.dart';
 import '../../catalog/domain/reciter_search.dart';
 import 'reciter_tile.dart';
+import '../../../l10n/l10n.dart';
 
 /// List mode of the Reciters tab: search field + one [ReciterTile] per match.
 ///
@@ -48,7 +49,7 @@ class ReciterListView extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.all(32.r),
                   child: Text(
-                    'مفيش قارئ بالاسم ده',
+                    context.l10n.noReciterFound,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14.sp, color: AppColors.muted),
                   ),
@@ -91,9 +92,9 @@ class _SearchField extends StatelessWidget {
     return TextField(
       controller: controller,
       textInputAction: TextInputAction.search,
-      style: TextStyle(fontSize: 15.sp, color: AppColors.ink),
+      style: TextStyle(fontSize: 15.sp),
       decoration: InputDecoration(
-        hintText: 'ابحث عن قارئ',
+        hintText: context.l10n.searchReciter,
         hintStyle: TextStyle(fontSize: 15.sp, color: AppColors.muted),
         prefixIcon: const Icon(Icons.search, color: AppColors.muted),
         // Clear button only while there is text.
@@ -104,13 +105,13 @@ class _SearchField extends StatelessWidget {
               : IconButton(
                   onPressed: controller.clear,
                   icon: const Icon(Icons.close, color: AppColors.muted),
-                  tooltip: 'مسح البحث',
+                  tooltip: context.l10n.clearSearch,
                 ),
         ),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(vertical: 12.h),
         enabledBorder: border(AppColors.stroke),
-        focusedBorder: border(AppColors.ink),
+        focusedBorder: border(Theme.of(context).colorScheme.primary),
       ),
     );
   }

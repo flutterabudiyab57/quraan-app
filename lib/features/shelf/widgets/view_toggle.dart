@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/l10n.dart';
 
 /// How the Reciters tab shows the catalog.
 enum ShelfViewMode { shelf, list }
@@ -21,12 +22,12 @@ class ViewToggle extends StatelessWidget {
         ButtonSegment(
           value: ShelfViewMode.shelf,
           icon: Icon(Icons.shelves, size: 18.r),
-          tooltip: 'عرض الرف',
+          tooltip: context.l10n.viewShelf,
         ),
         ButtonSegment(
           value: ShelfViewMode.list,
           icon: Icon(Icons.view_list, size: 18.r),
-          tooltip: 'عرض القائمة',
+          tooltip: context.l10n.viewList,
         ),
       ],
       selected: {mode},
@@ -34,9 +35,9 @@ class ViewToggle extends StatelessWidget {
       showSelectedIcon: false,
       style: SegmentedButton.styleFrom(
         visualDensity: VisualDensity.compact,
-        selectedBackgroundColor: AppColors.ink,
-        selectedForegroundColor: Colors.white,
-        foregroundColor: AppColors.ink,
+        selectedBackgroundColor: Theme.of(context).colorScheme.primary,
+        selectedForegroundColor: Theme.of(context).colorScheme.onPrimary,
+        foregroundColor: Theme.of(context).colorScheme.primary,
         side: const BorderSide(color: AppColors.stroke),
       ),
     );

@@ -11,7 +11,9 @@ class Reciter extends Equatable {
     required this.id,
     required this.order,
     required this.name,
+    required this.nameEn,
     required this.tagline,
+    this.taglineEn = '',
     required this.born,
     required this.died,
     required this.sourceType,
@@ -27,6 +29,16 @@ class Reciter extends Equatable {
   final int order;
   final String name;
   final String tagline;
+
+  /// English UI (phase 5). Arabic stays the primary/search name.
+  final String nameEn;
+  final String taglineEn;
+
+  /// Name/tagline for the current UI language.
+  String displayName(String languageCode) =>
+      languageCode == 'ar' ? name : nameEn;
+  String displayTagline(String languageCode) =>
+      languageCode == 'ar' ? tagline : taglineEn;
   final int born;
   final int died;
   final AudioSourceType sourceType;

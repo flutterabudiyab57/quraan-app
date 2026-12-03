@@ -14,7 +14,7 @@ part 'quran_radio_state.dart';
 /// "connecting / error + retry" status for ONE station, derived from the
 /// shared player, which plays anything (surahs, reciter stations, this).
 class QuranRadioCubit extends Cubit<QuranRadioStatus> {
-  QuranRadioCubit(this._handler, {required this.title, required this.artist})
+  QuranRadioCubit(this._handler)
       : super(quranRadioStatusOf(
             _handler.mediaItem.value, _handler.playbackState.value)) {
     _sub = Rx.combineLatest2(
@@ -26,9 +26,6 @@ class QuranRadioCubit extends Cubit<QuranRadioStatus> {
 
   final QuranAudioHandler _handler;
 
-  /// Localized labels for the lock screen / notification.
-  final String title;
-  final String artist;
   late final StreamSubscription<QuranRadioStatus> _sub;
 
   bool get _loaded =>
@@ -45,8 +42,7 @@ class QuranRadioCubit extends Cubit<QuranRadioStatus> {
   }
 
   /// (Re)connects from scratch: also the fix after a dropped connection.
-  Future<void> retry() => _handler
-      .playStations([quranRadioItem(title: title, artist: artist)], 0);
+  Future<void> retry() => _handler.playStations([quranRadioItem()], 0);
 
   Future<void> setVolume(double v) => _handler.setVolume(v);
 

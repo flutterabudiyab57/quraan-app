@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/domain/reciter.dart';
+import '../../../l10n/l10n.dart';
 
 /// The short station list beside the tuning knob (Figma 21:456): glowing dot
 /// on the current station, brown dots on the others, then "قائمة كاملة".
@@ -34,13 +35,13 @@ class StationMiniList extends StatelessWidget {
       children: [
         for (var i = start; i < start + count; i++)
           _Row(
-            text: stations[i].name,
+            text: stations[i].displayName(context.lang),
             selected: i == index,
             onTap: () => onSelect(i),
           ),
         SizedBox(height: 4.h),
         _Row(
-          text: 'قائمة كاملة',
+          text: context.l10n.fullList,
           selected: false,
           trailing: Icons.format_list_bulleted,
           onTap: onOpenFullList,

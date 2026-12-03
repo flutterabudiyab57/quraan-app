@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quraan/features/catalog/data/reciters_catalog.dart';
 import 'package:quraan/features/radio/cubit/radio_cubit.dart';
 import 'package:quraan/features/radio/widgets/station_dial.dart';
 
-Widget _dial(int index, ValueChanged<int> onChanged) => ScreenUtilInit(
-      designSize: const Size(390, 844),
-      builder: (_, __) => MaterialApp(
-        home: Scaffold(
-          body: StationDial(
-            stations: kRadioStations,
-            index: index,
-            onChanged: onChanged,
-          ),
-        ),
-      ),
-    );
+import 'helpers/test_app.dart';
+
+Widget _dial(int index, ValueChanged<int> onChanged) => testApp(StationDial(
+      stations: kRadioStations,
+      index: index,
+      onChanged: onChanged,
+    ));
 
 void main() {
   testWidgets(
