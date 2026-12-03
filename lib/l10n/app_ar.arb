@@ -1,0 +1,158 @@
+{
+  "@@locale": "ar",
+  "appName": "دولة القراء",
+  "tabReciters": "المشايخ",
+  "tabLive": "البث المباشر",
+  "tabQuranRadio": "إذاعة القرآن",
+  "tabSettings": "الإعدادات",
+  "tagline": "تلاوات كبار القرّاء المصريين",
+  "radioSlogan": "أصوات خالدة .. من بيت الله إلى كل بيت",
+  "onAir": "على الهواء",
+  "reciterCount": "{count} قرّاء",
+  "@reciterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tapToListen": "اضغط على أي شريط لتسمعه.",
+  "viewShelf": "عرض الرف",
+  "viewList": "عرض القائمة",
+  "searchReciter": "ابحث عن قارئ",
+  "clearSearch": "مسح البحث",
+  "noReciterFound": "مفيش قارئ بالاسم ده",
+  "nowPlaying": "يعمل الآن",
+  "hasLiveStation": "له بث مباشر",
+  "tapeOf": "شريط {name}",
+  "@tapeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "back": "رجوع",
+  "reciterNumber": "القارئ · {order}",
+  "@reciterNumber": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "onTape": "على الشريط",
+  "reciterLive": "البث المباشر للشيخ",
+  "surahName": "سورة {name}",
+  "@surahName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "surah": "سورة",
+  "loadError": "تعذّر تحميل التسجيلات. اتأكد من الإنترنت.",
+  "retry": "حاول تاني",
+  "comingSoonRecordings": "تسجيلات الشيخ قريباً على الرف إن شاء الله.",
+  "previous": "السابق",
+  "next": "التالي",
+  "play": "تشغيل",
+  "pause": "إيقاف",
+  "playReciter": "تشغيل {name}",
+  "@playReciter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playPause": "تشغيل / إيقاف",
+  "volume": "الصوت",
+  "keyRewind": "ترجيع",
+  "keyForward": "تقديم",
+  "volumePercent": "الصوت {percent}٪",
+  "@volumePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "nextReciter": "القارئ التالي",
+  "previousReciter": "القارئ السابق",
+  "chooseReciter": "اختيار القارئ",
+  "fullList": "قائمة كاملة",
+  "reciterList": "قائمة القراء",
+  "close": "إغلاق",
+  "stationError": "تعذّر الاتصال بالمحطة، حاول تاني",
+  "live": "بث مباشر",
+  "nowOnAir": "الآن يبث",
+  "reciterTitle": "القارئ {name}",
+  "@reciterTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sheikhTitle": "الشيخ {name}",
+  "@sheikhTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackError": "تعذّر التشغيل",
+  "wifiOnlyBlocked": "التشغيل على الواي فاي بس مفعّل، وانت مش على واي فاي.",
+  "quranRadioTitle": "إذاعة القرآن الكريم من القاهرة",
+  "quranRadioSubtitle": "بث مباشر على مدار الساعة",
+  "quranRadioError": "تعذّر الاتصال بالبث. اتأكد من الإنترنت.",
+  "quranRadioDisclaimer": "التطبيق غير تابع لإذاعة القرآن الكريم.",
+  "notificationChannel": "التلاوة",
+  "settingsLanguage": "اللغة",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "settingsTheme": "المظهر",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "themeSystem": "زي النظام",
+  "settingsAudio": "الصوت",
+  "sleepTimer": "مؤقت النوم",
+  "sleepOff": "مقفول",
+  "sleepMinutes": "{minutes} دقيقة",
+  "@sleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepRemaining": "هيقف بعد {minutes} دقيقة",
+  "@sleepRemaining": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCancel": "إلغاء المؤقت",
+  "wifiOnly": "شغّل على الواي فاي بس",
+  "wifiOnlyHint": "عشان توفّر باقة الموبايل",
+  "about": "عن التطبيق",
+  "aboutBody": "دولة القراء بيجمع تلاوات كبار القرّاء المصريين في مكان واحد: رف شرايط لكل شيخ، وراديو لبث المشايخ على مدار الساعة، وإذاعة القرآن الكريم من القاهرة.",
+  "aboutIllustrations": "الرسوم تخيّل فنّي للمشايخ، وليست صوراً حقيقية.",
+  "aboutAudioSources": "التسجيلات من mp3quran.net، والبث المباشر من مصادره. التطبيق غير تابع لأي إذاعة.",
+  "version": "الإصدار {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "expandedMinimize": "تصغير",
+  "openReciterPage": "صفحة القارئ",
+  "openStation": "افتح المحطة"
+}

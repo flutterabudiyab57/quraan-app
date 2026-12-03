@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
 import 'brass_knob.dart';
+import '../../../l10n/l10n.dart';
 
 /// "الصوت" knob. Drag up/right to raise, or tap −/+. Rotation maps the
 /// volume 0..1 onto a 270° sweep, like a real knob.
@@ -23,8 +24,11 @@ class VolumeKnob extends StatelessWidget {
       children: [
         Semantics(
           slider: true,
-          label: 'الصوت',
+          label: context.l10n.volume,
+          // increased/decreasedValue are required with onIncrease/Decrease.
           value: '${(volume * 100).round()}%',
+          increasedValue: '${((volume + 0.1).clamp(0, 1) * 100).round()}%',
+          decreasedValue: '${((volume - 0.1).clamp(0, 1) * 100).round()}%',
           onIncrease: () => onChanged((volume + 0.1).clamp(0, 1)),
           onDecrease: () => onChanged((volume - 0.1).clamp(0, 1)),
           child: GestureDetector(
@@ -41,7 +45,7 @@ class VolumeKnob extends StatelessWidget {
             _Tiny(icon: Icons.remove, onTap: () => onChanged((volume - 0.1).clamp(0, 1))),
           ],
         ),
-        const KnobLabel(text: 'الصوت', icon: Icons.volume_up),
+        KnobLabel(text: context.l10n.volume, icon: Icons.volume_up),
       ],
     );
   }

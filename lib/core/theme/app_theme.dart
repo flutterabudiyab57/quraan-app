@@ -17,25 +17,50 @@ abstract final class AppColors {
   static const textMuted = Color(0xFF6E6A64); // landing-page secondary text
   static const liveRedDark = Color(0xFFB23B27); // pressed/hover of liveRed
   static const cardBg = Color(0x268D5932); // rgba(141,89,50,.15) reciter card
+  // Dark theme (branding palette, 2026-11-25).
+  static const cream = Color(0xFFEFE3C8);
+  static const walnut = Color(0xFF4A2C1A);
+  static const walnutDeep = Color(0xFF1C1714); // "bakelite"
 }
 
 /// Bundled font (decision 2026-12-03): IBM Plex Sans Arabic, SIL OFL 1.1.
 /// Covers Arabic and Latin, so one family serves both locales.
 const kFontFamily = 'IBMPlexSansArabic';
 
-ThemeData buildAppTheme() {
+/// Light = the Figma landing page (white paper, ink text).
+ThemeData buildAppTheme() => _theme(Brightness.light);
+
+/// Dark = the radio's world: #121212 ink background, walnut surfaces,
+/// cream text, brass accents (decision 2026-12-03, plan §5 tab 4).
+ThemeData buildDarkTheme() => _theme(Brightness.dark);
+
+ThemeData _theme(Brightness b) {
+  final dark = b == Brightness.dark;
+  final bg = dark ? AppColors.ink : AppColors.paper;
+  final fg = dark ? AppColors.cream : AppColors.ink;
+  final scheme = ColorScheme.fromSeed(
+    seedColor: AppColors.wood,
+    brightness: b,
+  ).copyWith(
+    primary: fg,
+    onPrimary: bg,
+    surface: bg,
+    onSurface: fg,
+    secondary: AppColors.brass,
+    error: AppColors.liveRed,
+  );
   return ThemeData(
     useMaterial3: true,
+    brightness: b,
     fontFamily: kFontFamily,
-    scaffoldBackgroundColor: AppColors.paper,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.wood,
-      primary: AppColors.ink,
-    ),
+    scaffoldBackgroundColor: bg,
+    colorScheme: scheme,
+    dividerColor: dark ? AppColors.walnut : AppColors.stroke,
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.paper,
-      indicatorColor: AppColors.brass.withValues(alpha: 0.25),
+      backgroundColor: dark ? AppColors.walnutDeep : AppColors.paper,
+      indicatorColor: AppColors.brass.withValues(alpha: dark ? 0.35 : 0.25),
       surfaceTintColor: Colors.transparent,
+      iconTheme: WidgetStatePropertyAll(IconThemeData(color: fg)),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontFamily: kFontFamily,
@@ -43,7 +68,7 @@ ThemeData buildAppTheme() {
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w500,
-          color: AppColors.ink,
+          color: fg,
         ),
       ),
     ),

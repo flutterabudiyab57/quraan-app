@@ -9,11 +9,12 @@ import '../../catalog/data/reciters_catalog.dart';
 import '../../catalog/domain/reciter.dart';
 import '../../catalog/domain/surah_names.dart';
 import '../../player/cubit/player_cubit.dart';
-import '../../radio/widgets/reciter_portrait.dart';
+import '../../catalog/widgets/reciter_portrait.dart';
 import '../../shelf/widgets/tape_card.dart';
 import '../cubit/reciter_cubit.dart';
-import '../widgets/now_playing_bar.dart';
+import '../../player/widgets/now_playing_bar.dart';
 import '../widgets/surah_tile.dart';
+import '../../../l10n/l10n.dart';
 
 class ReciterScreen extends StatelessWidget {
   const ReciterScreen({super.key, required this.reciter});
@@ -55,19 +56,22 @@ class _ReciterView extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: IconButton(
-                  onPressed: () => context.go('/reciters'),
+                  // Pop keeps the back animation; go() covers a deep link with no stack.
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go('/reciters'),
                   icon: const Icon(Icons.arrow_back), // auto-mirrors in RTL
-                  tooltip: 'الرف',
+                  tooltip: context.l10n.back,
                 ),
               ),
-              Text('القارئ · ${r.orderLabel}',
+              Text(context.l10n.reciterNumber(r.orderLabel),
                   style: TextStyle(fontSize: 12.sp, color: AppColors.liveRed)),
               SizedBox(height: 6.h),
-              Text(r.name,
+              Text(r.displayName(context.lang),
                   style: TextStyle(
                       fontSize: 36.sp, fontWeight: FontWeight.w800, height: 1.15)),
-              if (r.tagline.isNotEmpty)
-                Text(r.tagline,
+              if (r.displayTagline(context.lang).isNotEmpty)
+                Text(r.displayTagline(context.lang),
                     style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600)),
               Text('${r.born} — ${r.died}',
                   style: TextStyle(fontSize: 11.sp, color: AppColors.muted)),
@@ -79,15 +83,26 @@ class _ReciterView extends StatelessWidget {
               SizedBox(height: 16.h),
               Row(
                 children: [
-                  Text('على الشريط',
+                  Text(context.l10n.onTape,
                       style: TextStyle(fontSize: 13.sp, color: AppColors.muted)),
                   const Spacer(),
                   TapeCard(reciter: r, compact: true, playing: isThis && player.playing),
                 ],
               ),
+              if (r.hasRadio)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    // Opens the live tab tuned to this reciter's 24h station.
+                    onPressed: () => context.go('/live?station=${r.id}'),
+                    icon: Icon(Icons.radio, size: 18.r, color: AppColors.liveRed),
+                    label: Text(context.l10n.reciterLive,
+                        style: TextStyle(fontSize: 13.sp)),
+                  ),
+                ),
               const Divider(height: 24),
               if (isThis && player.surah != null) ...[
-                Text('سورة ${surahName(player.surah!)}',
+                Text(context.l10n.surahName(surahName(player.surah!, context.lang)),
                     style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w800)),
                 const NowPlayingBar(),
               ],
@@ -122,18 +137,18 @@ class _ReciterView extends StatelessWidget {
         return [
           SliverToBoxAdapter(
             child: _Message(
-              text: 'تعذّر تحميل التسجيلات. اتأكد من الإنترنت.',
+              text: context.l10n.loadError,
               action: TextButton(
                 onPressed: context.read<ReciterCubit>().load,
-                child: const Text('حاول تاني'),
+                child: Text(context.l10n.retry),
               ),
             ),
           ),
         ];
       case ReciterStatus.comingSoon:
         return [
-          const SliverToBoxAdapter(
-            child: _Message(text: 'تسجيلات الشيخ قريباً على الرف إن شاء الله.'),
+          SliverToBoxAdapter(
+            child: _Message(text: context.l10n.comingSoonRecordings),
           ),
         ];
       case ReciterStatus.ready:
@@ -185,7 +200,7 @@ class _TransportRow extends StatelessWidget {
             // RTL: previous sits on the right; skip icons don't mirror.
             onPressed: isThis ? player.previous : null,
             icon: const Icon(Icons.skip_next),
-            tooltip: 'السابق',
+            tooltip: context.l10n.previous,
           ),
           SizedBox(width: 16.w),
           SizedBox.square(
@@ -194,15 +209,16 @@ class _TransportRow extends StatelessWidget {
               style: FilledButton.styleFrom(
                 shape: const CircleBorder(),
                 padding: EdgeInsets.zero,
-                backgroundColor: AppColors.ink,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
               onPressed: () => context
                   .read<ReciterCubit>()
                   .togglePlay(isThisReciterPlaying: playing),
               child: buffering
-                  ? const SizedBox.square(
+                  ? SizedBox.square(
                       dimension: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.onPrimary))
                   : Icon(playing ? Icons.pause : Icons.play_arrow, size: 28.r),
             ),
           ),
@@ -210,7 +226,7 @@ class _TransportRow extends StatelessWidget {
           IconButton(
             onPressed: isThis ? player.next : null,
             icon: const Icon(Icons.skip_previous),
-            tooltip: 'التالي',
+            tooltip: context.l10n.next,
           ),
         ],
       ),
@@ -251,20 +267,28 @@ class _NeighbourLinks extends StatelessWidget {
     final i = kReciters.indexOf(current);
     final prev = i > 0 ? kReciters[i - 1] : null;
     final next = i < kReciters.length - 1 ? kReciters[i + 1] : null;
-    TextStyle style = TextStyle(fontSize: 12.sp, color: AppColors.muted);
+    final style = TextStyle(fontSize: 12.sp, color: AppColors.muted);
+    // Arrows point toward the reading start/end: in RTL "previous" is on
+    // the right and points right.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final back = rtl ? '→' : '←';
+    final fwd = rtl ? '←' : '→';
+    // Flexible + ellipsis: two long names don't fit one phone row.
+    Widget link(Reciter r, String text) => Flexible(
+          child: TextButton(
+            onPressed: () => context.go('/reciters/${r.id}'),
+            child: Text(text,
+                style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        );
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         if (prev != null)
-          TextButton(
-            onPressed: () => context.go('/reciters/${prev.id}'),
-            child: Text('→ ${prev.name}', style: style),
-          ),
-        const Spacer(),
-        if (next != null)
-          TextButton(
-            onPressed: () => context.go('/reciters/${next.id}'),
-            child: Text('${next.name} ←', style: style),
-          ),
+          link(prev, '$back ${prev.displayName(context.lang)}')
+        else
+          const SizedBox.shrink(),
+        if (next != null) link(next, '${next.displayName(context.lang)} $fwd'),
       ],
     );
   }

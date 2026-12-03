@@ -5,6 +5,15 @@ import 'package:just_audio/just_audio.dart';
 
 enum PlaybackMode { idle, live, onDemand }
 
+/// Playback refused by the "Wi-Fi only" setting. Its message is a code the
+/// UI turns into localized text (see playerErrorText).
+class WifiOnlyBlocked implements Exception {
+  const WifiOnlyBlocked();
+  static const code = 'wifi_only';
+  @override
+  String toString() => code;
+}
+
 /// The ONLY audio player in the app. Radio and surah playback both go
 /// through it, so:
 /// - the mini player and lock screen always show what is actually playing;
@@ -31,6 +40,25 @@ class QuranAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   int _liveIndex = 0;
   static const _volumeStep = 0.1;
 
+  /// Set from main(): returns false when streaming is not allowed now
+  /// (Wi-Fi only is on and the phone is not on Wi-Fi). Null = always allowed.
+  Future<bool> Function()? streamAllowed;
+
+  /// Every network load and resume goes through here.
+  Future<bool> _gate() async {
+    final check = streamAllowed;
+    if (check == null || await check()) return true;
+    _broadcastError(const WifiOnlyBlocked());
+    return false;
+  }
+
+  /// Called when the phone leaves Wi-Fi while "Wi-Fi only" is on.
+  Future<void> blockForWifiOnly() async {
+    if (!_player.playing) return;
+    await _player.pause();
+    _broadcastError(const WifiOnlyBlocked());
+  }
+
   PlaybackMode get mode => _mode;
   int get liveIndex => _liveIndex;
   double get volume => _player.volume;
@@ -54,6 +82,8 @@ class QuranAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     if (_liveIndex < 0) _liveIndex += q.length;
     final item = q[_liveIndex];
     mediaItem.add(item);
+    // After mediaItem: the mini player / dial still show what was refused.
+    if (!await _gate()) return;
     try {
       await _player.setAudioSource(AudioSource.uri(Uri.parse(item.id)));
       unawaited(_player.play()); // play() completes only when paused
@@ -68,6 +98,7 @@ class QuranAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     _mode = PlaybackMode.onDemand;
     queue.add(tracks);
     mediaItem.add(tracks[index]);
+    if (!await _gate()) return;
     try {
       await _player.setAudioSources(
         [for (final t in tracks) AudioSource.uri(Uri.parse(t.id))],
@@ -89,7 +120,10 @@ class QuranAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   // ---------- Standard controls (also used by lock screen) ----------
 
   @override
-  Future<void> play() => _player.play();
+  Future<void> play() async {
+    if (!await _gate()) return;
+    await _player.play();
+  }
 
   @override
   Future<void> pause() => _player.pause();

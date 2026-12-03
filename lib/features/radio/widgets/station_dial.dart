@@ -3,7 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/domain/reciter.dart';
-import 'reciter_portrait.dart';
+import '../../catalog/widgets/reciter_portrait.dart';
+import '../../../l10n/l10n.dart';
 
 /// The glass dial window: reciter cards on a PageView over a frequency
 /// scale, with a fixed needle in the middle.
@@ -23,6 +24,7 @@ class StationDial extends StatefulWidget {
   final List<Reciter> stations;
   final int index;
   final ValueChanged<int> onChanged;
+  /// Localized message; non-null shows the retry overlay.
   final String? errorText;
   final VoidCallback? onRetry;
 
@@ -34,6 +36,12 @@ class _StationDialState extends State<StationDial> {
   late final PageController _controller =
       PageController(initialPage: widget.index, viewportFraction: 0.4);
 
+  /// True while the dial animates to an index set from outside. PageView
+  /// fires onPageChanged for every page it passes (0 -> 3 reports 1, 2, 3);
+  /// forwarding those would make RadioCubit re-select stations the user
+  /// never picked and, while live, reload the stream that is already on.
+  bool _followingOutside = false;
+
   @override
   void didUpdateWidget(covariant StationDial old) {
     super.didUpdateWidget(old);
@@ -41,11 +49,14 @@ class _StationDialState extends State<StationDial> {
     // animate the dial to it. A user swipe already sits on that page.
     if (_controller.hasClients &&
         (_controller.page ?? widget.index).round() != widget.index) {
-      _controller.animateToPage(
-        widget.index,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
-      );
+      _followingOutside = true;
+      _controller
+          .animateToPage(
+            widget.index,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+          )
+          .whenComplete(() => _followingOutside = false);
     }
   }
 
@@ -76,7 +87,9 @@ class _StationDialState extends State<StationDial> {
               child: PageView.builder(
                 controller: _controller,
                 itemCount: widget.stations.length,
-                onPageChanged: widget.onChanged,
+                onPageChanged: (i) {
+                  if (!_followingOutside) widget.onChanged(i);
+                },
                 itemBuilder: (context, i) => _StationCard(
                   controller: _controller,
                   index: i,
@@ -100,7 +113,7 @@ class _StationDialState extends State<StationDial> {
               bottom: 34.h,
               child: _DialArrow(
                 glyph: '›',
-                label: 'القارئ التالي',
+                label: context.l10n.nextReciter,
                 onTap: () => widget
                     .onChanged((widget.index + 1) % widget.stations.length),
               ),
@@ -111,7 +124,7 @@ class _StationDialState extends State<StationDial> {
               bottom: 34.h,
               child: _DialArrow(
                 glyph: '‹',
-                label: 'القارئ السابق',
+                label: context.l10n.previousReciter,
                 onTap: () => widget.onChanged(
                     (widget.index - 1 + widget.stations.length) %
                         widget.stations.length),
@@ -132,7 +145,7 @@ class _StationDialState extends State<StationDial> {
                       onPressed: widget.onRetry,
                       icon: const Icon(Icons.refresh, color: RadioColors.label),
                       label: Text(
-                        'تعذّر الاتصال بالمحطة، حاول تاني',
+                        widget.errorText!,
                         style: TextStyle(
                             color: RadioColors.label, fontSize: 13.sp),
                       ),
@@ -205,7 +218,7 @@ class _StationCard extends StatelessWidget {
               ),
               SizedBox(height: 6.h),
               Text(
-                reciter.name,
+                reciter.displayName(context.lang),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: RadioColors.label, fontSize: 11.sp),

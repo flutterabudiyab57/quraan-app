@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/player/cubit/player_cubit.dart';
+import '../../features/player/widgets/expanded_player.dart';
 import '../../features/player/widgets/mini_player.dart';
+import '../../l10n/l10n.dart';
 
 /// Bottom tabs + the global mini player sitting right above them.
 ///
@@ -34,32 +36,37 @@ class AppShell extends StatelessWidget {
           MediaQuery.removePadding(
             context: context,
             removeBottom: true,
-            child: MiniPlayer(onTap: () => _openNowPlaying(context)),
+            // Tap: full player; its "reciter page / station" button navigates.
+            child: MiniPlayer(
+              onTap: () => showExpandedPlayer(
+                context,
+                onOpenSource: () => _openNowPlaying(context),
+              ),
+            ),
           ),
           NavigationBar(
             selectedIndex: navigationShell.currentIndex,
             onDestinationSelected: _onTab,
-            destinations: const [
-              // TODO(phase 5): move labels to ARB (l10n).
+            destinations: [
               NavigationDestination(
                 icon: Icon(Icons.library_music_outlined),
                 selectedIcon: Icon(Icons.library_music),
-                label: 'المشايخ',
+                label: context.l10n.tabReciters,
               ),
               NavigationDestination(
                 icon: Icon(Icons.radio_outlined),
                 selectedIcon: Icon(Icons.radio),
-                label: 'البث المباشر',
+                label: context.l10n.tabLive,
               ),
               NavigationDestination(
                 icon: Icon(Icons.cell_tower_outlined),
                 selectedIcon: Icon(Icons.cell_tower),
-                label: 'إذاعة القرآن',
+                label: context.l10n.tabQuranRadio,
               ),
               NavigationDestination(
                 icon: Icon(Icons.settings_outlined),
                 selectedIcon: Icon(Icons.settings),
-                label: 'الإعدادات',
+                label: context.l10n.tabSettings,
               ),
             ],
           ),
@@ -68,11 +75,13 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  /// Mini player opens whatever is playing: the live tab for a station,
+  /// Opens the source of what is playing: the live tab for a station,
   /// otherwise the reciter's page inside the reciters tab.
   void _openNowPlaying(BuildContext context) {
     final s = context.read<PlayerCubit>().state;
-    if (s.isLive || s.reciterId == null) {
+    if (s.stationId != null) {
+      context.go('/quran-radio');
+    } else if (s.isLive || s.reciterId == null) {
       context.go('/live');
     } else {
       context.go('/reciters/${s.reciterId}');

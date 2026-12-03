@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/domain/surah_names.dart';
 import '../../catalog/domain/surah_track.dart';
+import '../../../l10n/l10n.dart';
 
 class SurahTile extends StatelessWidget {
   const SurahTile({
@@ -34,14 +35,14 @@ class SurahTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('سورة',
+                  Text(context.l10n.surah,
                       style: TextStyle(fontSize: 10.sp, color: AppColors.muted)),
                   Text(
-                    surahName(track.surah),
+                    surahName(track.surah, context.lang),
                     style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.w800,
-                      color: isCurrent ? AppColors.liveRed : AppColors.ink,
+                      color: isCurrent ? AppColors.liveRed : null,
                     ),
                   ),
                   if (track.label != null)
@@ -60,14 +61,14 @@ class SurahTile extends StatelessWidget {
               height: 34.r,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isCurrent ? AppColors.ink : Colors.transparent,
-                border: Border.all(color: AppColors.ink),
+                color: isCurrent ? Theme.of(context).colorScheme.primary : Colors.transparent,
+                border: Border.all(color: Theme.of(context).colorScheme.primary),
               ),
               child: Icon(
                 isPlaying ? Icons.pause : Icons.play_arrow,
                 size: 18.r,
-                color: isCurrent ? Colors.white : AppColors.ink,
-                semanticLabel: isPlaying ? 'إيقاف' : 'تشغيل',
+                color: isCurrent ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.primary,
+                semanticLabel: isPlaying ? context.l10n.pause : context.l10n.play,
               ),
             ),
           ],

@@ -13,7 +13,9 @@ const List<Reciter> kReciters = [
     id: 'refaat',
     order: 1,
     name: 'محمد رفعت',
+    nameEn: 'Mohamed Refaat',
     tagline: 'قيثارة السماء',
+    taglineEn: 'The harp of heaven',
     born: 1882,
     died: 1950,
     // mp3quran has him (server muhammad-refaat/r1) but only surah 12 seen.
@@ -25,7 +27,9 @@ const List<Reciter> kReciters = [
     id: 'shaashaai',
     order: 2,
     name: 'عبدالفتاح الشعشاعي',
+    nameEn: 'Abdel Fattah El-Shaashaai',
     tagline: 'وقار المدرسة الأولى',
+    taglineEn: 'Dignity of the first school',
     born: 1890,
     died: 1962,
     // No source found anywhere yet -> empty manifest -> "قريباً".
@@ -35,7 +39,9 @@ const List<Reciter> kReciters = [
     id: 'mustafa_ismail',
     order: 3,
     name: 'مصطفى إسماعيل',
+    nameEn: 'Mustafa Ismail',
     tagline: 'سيد المقامات',
+    taglineEn: 'Master of the maqamat',
     born: 1905,
     died: 1978,
     sourceType: AudioSourceType.mp3quran,
@@ -46,7 +52,9 @@ const List<Reciter> kReciters = [
     id: 'husary',
     order: 4,
     name: 'محمود خليل الحصري',
+    nameEn: 'Mahmoud Khalil Al-Husary',
     tagline: 'شيخ عموم المقارئ',
+    taglineEn: "Head of Egypt's Quran readers",
     born: 1917,
     died: 1980,
     sourceType: AudioSourceType.mp3quran,
@@ -57,6 +65,7 @@ const List<Reciter> kReciters = [
     id: 'minshawi',
     order: 5,
     name: 'محمد صديق المنشاوي',
+    nameEn: 'Mohamed Siddiq El-Minshawi',
     tagline: '', // TODO: from Figma
     born: 1920,
     died: 1969,
@@ -68,6 +77,7 @@ const List<Reciter> kReciters = [
     id: 'shuaisha',
     order: 6,
     name: 'أبو العينين شعيشع',
+    nameEn: 'Abul Ainain Shuaisha',
     tagline: '', // TODO: from Figma
     born: 1922,
     died: 2011,
@@ -77,6 +87,7 @@ const List<Reciter> kReciters = [
     id: 'behairy',
     order: 7,
     name: 'كامل يوسف البهتيمي',
+    nameEn: 'Kamel Youssef El-Behtimi',
     tagline: '', // TODO: from Figma
     born: 1922,
     died: 1969,
@@ -86,6 +97,7 @@ const List<Reciter> kReciters = [
     id: 'banna',
     order: 8,
     name: 'محمود علي البنا',
+    nameEn: 'Mahmoud Ali El-Banna',
     tagline: '', // TODO: from Figma
     born: 1926,
     died: 1985,
@@ -97,6 +109,7 @@ const List<Reciter> kReciters = [
     id: 'abdulbasit',
     order: 9,
     name: 'عبدالباسط عبدالصمد',
+    nameEn: 'Abdul Basit Abdul Samad',
     tagline: '', // TODO: from Figma
     born: 1927,
     died: 1988,
@@ -109,6 +122,7 @@ const List<Reciter> kReciters = [
     id: 'tablawi',
     order: 10,
     name: 'محمد محمود الطبلاوي',
+    nameEn: 'Mohamed Mahmoud El-Tablawi',
     tagline: '', // TODO: from Figma
     born: 1934,
     died: 2020,

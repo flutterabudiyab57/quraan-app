@@ -24,6 +24,9 @@ class PlayerState extends Equatable {
   String? get reciterId => item?.extras?['reciterId'] as String?;
   int? get surah => item?.extras?['surah'] as int?;
 
+  /// Set for live items that are not a reciter's station (Cairo Quran Radio).
+  String? get stationId => item?.extras?['stationId'] as String?;
+
   PlayerState copyWith({
     MediaItem? item,
     PlaybackMode? mode,

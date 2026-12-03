@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'brass_knob.dart';
+import '../../../l10n/l10n.dart';
 
 /// "اختيار القارئ" knob. Drag sideways to step stations; each station turns
 /// the knob a little (cosmetic).
@@ -45,7 +46,12 @@ class _TuningKnobState extends State<TuningKnob> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
-          label: 'اختيار القارئ',
+          label: context.l10n.chooseReciter,
+          // Station number; increased/decreasedValue are required with
+          // onIncrease/onDecrease (the dial wraps, these are close enough).
+          value: '${widget.index + 1}',
+          increasedValue: '${widget.index + 2}',
+          decreasedValue: '${widget.index}',
           onIncrease: widget.onNext,
           onDecrease: widget.onPrevious,
           child: GestureDetector(
@@ -59,7 +65,7 @@ class _TuningKnobState extends State<TuningKnob> {
           ),
         ),
         SizedBox(height: 6.h),
-        const KnobLabel(text: 'اختيار القارئ', icon: Icons.podcasts),
+        KnobLabel(text: context.l10n.chooseReciter, icon: Icons.podcasts),
       ],
     );
   }

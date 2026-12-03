@@ -85,17 +85,26 @@ class KnobLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(text,
-            style: TextStyle(
-                color: RadioColors.labelWarm,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w700)),
-        SizedBox(width: 4.w),
-        Icon(icon, size: 14.r, color: RadioColors.labelWarm),
-      ],
+    // Capped to about a knob's width and scaled down if longer, so English
+    // labels ("Choose reciter") don't overflow the bottom deck.
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 84.w),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(text,
+                maxLines: 1,
+                style: TextStyle(
+                    color: RadioColors.labelWarm,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700)),
+            SizedBox(width: 4.w),
+            Icon(icon, size: 14.r, color: RadioColors.labelWarm),
+          ],
+        ),
+      ),
     );
   }
 }
