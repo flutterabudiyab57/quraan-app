@@ -47,6 +47,11 @@ class _TuningKnobState extends State<TuningKnob> {
       children: [
         Semantics(
           label: context.l10n.chooseReciter,
+          // Station number; increased/decreasedValue are required with
+          // onIncrease/onDecrease (the dial wraps, these are close enough).
+          value: '${widget.index + 1}',
+          increasedValue: '${widget.index + 2}',
+          decreasedValue: '${widget.index}',
           onIncrease: widget.onNext,
           onDecrease: widget.onPrevious,
           child: GestureDetector(

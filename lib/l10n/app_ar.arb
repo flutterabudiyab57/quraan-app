@@ -69,8 +69,8 @@
   },
   "playPause": "تشغيل / إيقاف",
   "volume": "الصوت",
-  "volumeDown": "ترجيع",
-  "volumeUp": "تقديم",
+  "keyRewind": "ترجيع",
+  "keyForward": "تقديم",
   "volumePercent": "الصوت {percent}٪",
   "@volumePercent": {
     "placeholders": {

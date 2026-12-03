@@ -31,11 +31,12 @@ class RadioControls extends StatelessWidget {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.ltr,
+      // Each key gets an equal share of the width: the labels are wider
+      // than the keys and overflowed a 390dp phone (75px) before.
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _Key(icon: Icons.skip_previous, label: context.l10n.previous, onTap: onPrevious),
-          _Key(icon: Icons.fast_rewind, label: context.l10n.volumeDown, onTap: onPrevious),
+          _Key(icon: Icons.fast_rewind, label: context.l10n.keyRewind, onTap: onPrevious),
           _Key(
             icon: playing ? Icons.pause : Icons.play_arrow,
             label: context.l10n.playPause,
@@ -43,7 +44,7 @@ class RadioControls extends StatelessWidget {
             primary: true,
             busy: buffering,
           ),
-          _Key(icon: Icons.fast_forward, label: context.l10n.volumeUp, onTap: onNext),
+          _Key(icon: Icons.fast_forward, label: context.l10n.keyForward, onTap: onNext),
           _Key(icon: Icons.skip_next, label: context.l10n.next, onTap: onNext),
         ],
       ),
@@ -69,7 +70,9 @@ class _Key extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = primary ? 62.r : 50.r;
-    return Semantics(
+    return Expanded(
+      flex: primary ? 5 : 4,
+      child: Semantics(
       button: true,
       label: label,
       child: Column(
@@ -105,12 +108,18 @@ class _Key extends StatelessWidget {
             ),
           ),
           SizedBox(height: 4.h),
-          Text(label,
-              style: TextStyle(
-                  color: RadioColors.label,
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w700)),
+          // Shrinks a long label (e.g. English) instead of overflowing.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label,
+                maxLines: 1,
+                style: TextStyle(
+                    color: RadioColors.label,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w700)),
+          ),
         ],
+      ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/player/cubit/player_cubit.dart';
+import '../../features/player/widgets/expanded_player.dart';
 import '../../features/player/widgets/mini_player.dart';
 import '../../l10n/l10n.dart';
 
@@ -35,7 +36,13 @@ class AppShell extends StatelessWidget {
           MediaQuery.removePadding(
             context: context,
             removeBottom: true,
-            child: MiniPlayer(onTap: () => _openNowPlaying(context)),
+            // Tap: full player; its "reciter page / station" button navigates.
+            child: MiniPlayer(
+              onTap: () => showExpandedPlayer(
+                context,
+                onOpenSource: () => _openNowPlaying(context),
+              ),
+            ),
           ),
           NavigationBar(
             selectedIndex: navigationShell.currentIndex,
@@ -68,7 +75,7 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  /// Mini player opens whatever is playing: the live tab for a station,
+  /// Opens the source of what is playing: the live tab for a station,
   /// otherwise the reciter's page inside the reciters tab.
   void _openNowPlaying(BuildContext context) {
     final s = context.read<PlayerCubit>().state;

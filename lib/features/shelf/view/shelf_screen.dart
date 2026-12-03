@@ -99,8 +99,11 @@ class _Header extends StatelessWidget {
             children: [
               Icon(Icons.circle, size: 7.r, color: AppColors.liveRed),
               SizedBox(width: 6.w),
-              Text(context.l10n.tagline,
-                  style: TextStyle(fontSize: 11.sp, color: AppColors.muted)),
+              Flexible(
+                child: Text(context.l10n.tagline,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 11.sp, color: AppColors.muted)),
+              ),
             ],
           ),
           Text(

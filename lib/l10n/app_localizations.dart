@@ -302,17 +302,17 @@ abstract class AppLocalizations {
   /// **'الصوت'**
   String get volume;
 
-  /// No description provided for @volumeDown.
+  /// No description provided for @keyRewind.
   ///
   /// In ar, this message translates to:
   /// **'ترجيع'**
-  String get volumeDown;
+  String get keyRewind;
 
-  /// No description provided for @volumeUp.
+  /// No description provided for @keyForward.
   ///
   /// In ar, this message translates to:
   /// **'تقديم'**
-  String get volumeUp;
+  String get keyForward;
 
   /// No description provided for @volumePercent.
   ///

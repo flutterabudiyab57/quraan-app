@@ -122,10 +122,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get volume => 'Volume';
 
   @override
-  String get volumeDown => 'Volume down';
+  String get keyRewind => 'Rewind';
 
   @override
-  String get volumeUp => 'Volume up';
+  String get keyForward => 'Forward';
 
   @override
   String volumePercent(int percent) {

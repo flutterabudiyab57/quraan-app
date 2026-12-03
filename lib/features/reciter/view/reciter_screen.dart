@@ -12,7 +12,7 @@ import '../../player/cubit/player_cubit.dart';
 import '../../catalog/widgets/reciter_portrait.dart';
 import '../../shelf/widgets/tape_card.dart';
 import '../cubit/reciter_cubit.dart';
-import '../widgets/now_playing_bar.dart';
+import '../../player/widgets/now_playing_bar.dart';
 import '../widgets/surah_tile.dart';
 import '../../../l10n/l10n.dart';
 
@@ -267,20 +267,28 @@ class _NeighbourLinks extends StatelessWidget {
     final i = kReciters.indexOf(current);
     final prev = i > 0 ? kReciters[i - 1] : null;
     final next = i < kReciters.length - 1 ? kReciters[i + 1] : null;
-    TextStyle style = TextStyle(fontSize: 12.sp, color: AppColors.muted);
+    final style = TextStyle(fontSize: 12.sp, color: AppColors.muted);
+    // Arrows point toward the reading start/end: in RTL "previous" is on
+    // the right and points right.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final back = rtl ? '→' : '←';
+    final fwd = rtl ? '←' : '→';
+    // Flexible + ellipsis: two long names don't fit one phone row.
+    Widget link(Reciter r, String text) => Flexible(
+          child: TextButton(
+            onPressed: () => context.go('/reciters/${r.id}'),
+            child: Text(text,
+                style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        );
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         if (prev != null)
-          TextButton(
-            onPressed: () => context.go('/reciters/${prev.id}'),
-            child: Text('→ ${prev.displayName(context.lang)}', style: style),
-          ),
-        const Spacer(),
-        if (next != null)
-          TextButton(
-            onPressed: () => context.go('/reciters/${next.id}'),
-            child: Text('${next.displayName(context.lang)} ←', style: style),
-          ),
+          link(prev, '$back ${prev.displayName(context.lang)}')
+        else
+          const SizedBox.shrink(),
+        if (next != null) link(next, '${next.displayName(context.lang)} $fwd'),
       ],
     );
   }

@@ -117,8 +117,11 @@ class _Header extends StatelessWidget {
             SizedBox(width: 6.w),
             // Not the Figma's "من القاهرة منذ ١٩٦٤": that line presents the app
             // as the official station.
-            Text(context.l10n.tagline,
-                style: TextStyle(fontSize: 11.sp, color: AppColors.muted)),
+            Flexible(
+              child: Text(context.l10n.tagline,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.muted)),
+            ),
           ],
         ),
         SizedBox(height: 6.h),
@@ -133,6 +136,7 @@ class _Header extends StatelessWidget {
           ),
         ),
         Text(context.l10n.radioSlogan,
+            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14.sp, color: AppColors.muted)),
       ],
     );

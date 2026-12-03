@@ -25,7 +25,10 @@ class VolumeKnob extends StatelessWidget {
         Semantics(
           slider: true,
           label: context.l10n.volume,
+          // increased/decreasedValue are required with onIncrease/Decrease.
           value: '${(volume * 100).round()}%',
+          increasedValue: '${((volume + 0.1).clamp(0, 1) * 100).round()}%',
+          decreasedValue: '${((volume - 0.1).clamp(0, 1) * 100).round()}%',
           onIncrease: () => onChanged((volume + 0.1).clamp(0, 1)),
           onDecrease: () => onChanged((volume - 0.1).clamp(0, 1)),
           child: GestureDetector(

@@ -66,6 +66,35 @@ class FakeAudioHandler extends QuranAudioHandler {
     _fakeVolume = v;
   }
 
+  @override
+  Future<void> skipToQueueItem(int index) async {
+    calls.add('skipTo:$index');
+    if (_fakeMode == PlaybackMode.live) _fakeLiveIndex = index;
+    final q = queue.value;
+    if (index < q.length) mediaItem.add(q[index]);
+  }
+
+  @override
+  Future<void> skipToNext() async {
+    calls.add('next');
+    final q = queue.value;
+    if (q.isEmpty) return;
+    final cur = q.indexOf(mediaItem.value!);
+    await skipToQueueItem((cur + 1) % q.length);
+  }
+
+  @override
+  Future<void> skipToPrevious() async {
+    calls.add('previous');
+    final q = queue.value;
+    if (q.isEmpty) return;
+    final cur = q.indexOf(mediaItem.value!);
+    await skipToQueueItem((cur - 1 + q.length) % q.length);
+  }
+
+  @override
+  Future<void> seek(Duration position) async => calls.add('seek');
+
   /// Simulates a dropped stream.
   void failStream() => playbackState.add(playbackState.value.copyWith(
         playing: false,

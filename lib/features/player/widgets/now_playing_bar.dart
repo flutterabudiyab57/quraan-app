@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../player/cubit/player_cubit.dart';
+import '../cubit/player_cubit.dart';
 
 /// Progress slider for the current surah. Position comes from a stream, not
 /// the cubit state, so only this widget rebuilds while audio plays.
